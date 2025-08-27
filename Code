@@ -1,0 +1,667 @@
+import React, { useState, useEffect } from 'react';
+import { TrendingUp, TrendingDown, Mail, Bell, Globe, BarChart3, PieChart, DollarSign, Activity } from 'lucide-react';
+
+// Mock data for demonstration - Expanded dataset
+const mockStockData = {
+  regions: {
+    'North America': [
+      // Large Cap
+      { symbol: 'NVDA', name: 'NVIDIA Corp', price: 875.50, change: 5.2, roa: 28.5, growth: 45.2, roic: 32.1, marketCap: 'Large', country: 'USA', bookValueGrowth: 38.2, mgmtQuality: 9.5, reinvestmentScore: 9.2 },
+      { symbol: 'MSFT', name: 'Microsoft Corp', price: 425.30, change: 2.1, roa: 18.7, growth: 12.4, roic: 25.8, marketCap: 'Large', country: 'USA', bookValueGrowth: 15.8, mgmtQuality: 9.1, reinvestmentScore: 8.7 },
+      { symbol: 'AAPL', name: 'Apple Inc', price: 189.50, change: 1.8, roa: 22.4, growth: 8.9, roic: 29.3, marketCap: 'Large', country: 'USA', bookValueGrowth: 12.3, mgmtQuality: 8.9, reinvestmentScore: 7.8 },
+      { symbol: 'GOOGL', name: 'Alphabet Inc', price: 165.80, change: 2.5, roa: 19.2, growth: 14.7, roic: 24.5, marketCap: 'Large', country: 'USA', bookValueGrowth: 18.4, mgmtQuality: 8.6, reinvestmentScore: 8.9 },
+      { symbol: 'AMZN', name: 'Amazon.com Inc', price: 175.40, change: 3.1, roa: 11.8, growth: 22.1, roic: 18.7, marketCap: 'Large', country: 'USA', bookValueGrowth: 25.6, mgmtQuality: 8.8, reinvestmentScore: 9.0 },
+      // Medium Cap
+      { symbol: 'SHOP', name: 'Shopify Inc', price: 85.40, change: 8.9, roa: 15.2, growth: 35.6, roic: 22.4, marketCap: 'Medium', country: 'Canada', bookValueGrowth: 42.1, mgmtQuality: 8.2, reinvestmentScore: 8.8 },
+      { symbol: 'SNOW', name: 'Snowflake Inc', price: 245.60, change: 6.4, roa: 12.9, growth: 48.3, roic: 19.8, marketCap: 'Medium', country: 'USA', bookValueGrowth: 52.7, mgmtQuality: 7.9, reinvestmentScore: 8.5 },
+      { symbol: 'DDOG', name: 'Datadog Inc', price: 128.90, change: 4.7, roa: 16.5, growth: 38.9, roic: 23.7, marketCap: 'Medium', country: 'USA', bookValueGrowth: 45.3, mgmtQuality: 8.1, reinvestmentScore: 8.6 },
+      // Small Cap
+      { symbol: 'SMCI', name: 'Super Micro Computer', price: 45.20, change: 12.8, roa: 21.3, growth: 89.4, roic: 31.2, marketCap: 'Small', country: 'USA', bookValueGrowth: 95.8, mgmtQuality: 7.5, reinvestmentScore: 8.9 },
+      { symbol: 'ENPH', name: 'Enphase Energy Inc', price: 125.70, change: -2.1, roa: 18.9, growth: 28.5, roic: 26.4, marketCap: 'Small', country: 'USA', bookValueGrowth: 32.1, mgmtQuality: 7.8, reinvestmentScore: 8.2 },
+    ],
+    'Europe': [
+      // Large Cap
+      { symbol: 'ASML', name: 'ASML Holding', price: 950.20, change: 4.3, roa: 24.1, growth: 28.7, roic: 29.5, marketCap: 'Large', country: 'Netherlands', bookValueGrowth: 31.4, mgmtQuality: 9.2, reinvestmentScore: 9.1 },
+      { symbol: 'SAP', name: 'SAP SE', price: 195.80, change: 1.8, roa: 16.5, growth: 18.2, roic: 21.3, marketCap: 'Large', country: 'Germany', bookValueGrowth: 19.7, mgmtQuality: 8.4, reinvestmentScore: 8.1 },
+      { symbol: 'NOVO', name: 'Novo Nordisk', price: 118.60, change: 3.2, roa: 22.8, growth: 31.4, roic: 35.2, marketCap: 'Large', country: 'Denmark', bookValueGrowth: 28.9, mgmtQuality: 9.0, reinvestmentScore: 8.8 },
+      { symbol: 'LVMH', name: 'LVMH Moët Hennessy', price: 785.30, change: 2.4, roa: 19.6, growth: 15.8, roic: 24.7, marketCap: 'Large', country: 'France', bookValueGrowth: 17.3, mgmtQuality: 8.7, reinvestmentScore: 7.9 },
+      { symbol: 'NESN', name: 'Nestlé SA', price: 112.40, change: 0.9, roa: 14.2, growth: 6.8, roic: 18.9, marketCap: 'Large', country: 'Switzerland', bookValueGrowth: 8.1, mgmtQuality: 8.3, reinvestmentScore: 7.2 },
+      // Medium Cap
+      { symbol: 'ADYEN', name: 'Adyen NV', price: 1245.80, change: 5.8, roa: 17.9, growth: 42.6, roic: 28.3, marketCap: 'Medium', country: 'Netherlands', bookValueGrowth: 48.2, mgmtQuality: 8.5, reinvestmentScore: 8.9 },
+      { symbol: 'SPOT', name: 'Spotify Technology', price: 285.90, change: 7.2, roa: 8.4, growth: 25.7, roic: 12.8, marketCap: 'Medium', country: 'Sweden', bookValueGrowth: 31.4, mgmtQuality: 7.6, reinvestmentScore: 8.3 },
+      // Small Cap
+      { symbol: 'TEAM', name: 'Atlassian Corp', price: 195.40, change: 4.1, roa: 13.7, growth: 33.2, roic: 19.5, marketCap: 'Small', country: 'Australia', bookValueGrowth: 38.9, mgmtQuality: 8.0, reinvestmentScore: 8.4 },
+      { symbol: 'QTWO', name: 'Q2 Holdings Inc', price: 58.70, change: 6.3, roa: 11.2, growth: 29.8, roic: 16.7, marketCap: 'Small', country: 'Ireland', bookValueGrowth: 34.5, mgmtQuality: 7.4, reinvestmentScore: 7.9 },
+    ],
+    'Asia Pacific': [
+      // Large Cap
+      { symbol: 'TSM', name: 'Taiwan Semiconductor', price: 145.90, change: 6.7, roa: 19.3, growth: 24.8, roic: 27.6, marketCap: 'Large', country: 'Taiwan', bookValueGrowth: 28.3, mgmtQuality: 8.8, reinvestmentScore: 8.7 },
+      { symbol: 'SONY', name: 'Sony Group Corp', price: 98.70, change: 2.9, roa: 12.4, growth: 22.1, roic: 18.9, marketCap: 'Large', country: 'Japan', bookValueGrowth: 19.6, mgmtQuality: 8.1, reinvestmentScore: 7.8 },
+      { symbol: 'TCEHY', name: 'Tencent Holdings', price: 52.30, change: -1.2, roa: 14.7, growth: 16.8, roic: 19.2, marketCap: 'Large', country: 'China', bookValueGrowth: 18.4, mgmtQuality: 7.9, reinvestmentScore: 8.0 },
+      { symbol: 'BABA', name: 'Alibaba Group', price: 78.50, change: 1.8, roa: 11.9, growth: 12.4, roic: 15.6, marketCap: 'Large', country: 'China', bookValueGrowth: 14.2, mgmtQuality: 7.7, reinvestmentScore: 7.5 },
+      { symbol: 'TM', name: 'Toyota Motor Corp', price: 195.60, change: 0.7, roa: 8.9, growth: 8.1, roic: 12.3, marketCap: 'Large', country: 'Japan', bookValueGrowth: 9.4, mgmtQuality: 8.2, reinvestmentScore: 7.1 },
+      // Medium Cap
+      { symbol: 'SE', name: 'Sea Limited', price: 85.20, change: 9.4, roa: 7.8, growth: 38.7, roic: 14.2, marketCap: 'Medium', country: 'Singapore', bookValueGrowth: 45.3, mgmtQuality: 7.3, reinvestmentScore: 8.1 },
+      { symbol: 'GRAB', name: 'Grab Holdings Ltd', price: 3.85, change: 5.2, roa: 6.2, growth: 42.1, roic: 11.8, marketCap: 'Medium', country: 'Singapore', bookValueGrowth: 48.9, mgmtQuality: 7.1, reinvestmentScore: 7.8 },
+      // Small Cap
+      { symbol: 'MELI', name: 'MercadoLibre Inc', price: 1450.30, change: 7.8, roa: 15.6, growth: 35.4, roic: 22.8, marketCap: 'Small', country: 'Argentina', bookValueGrowth: 41.7, mgmtQuality: 8.3, reinvestmentScore: 8.6 },
+      { symbol: 'PDD', name: 'PDD Holdings Inc', price: 125.80, change: 4.9, roa: 20.4, growth: 51.2, roic: 28.9, marketCap: 'Small', country: 'China', bookValueGrowth: 58.3, mgmtQuality: 7.8, reinvestmentScore: 8.8 },
+    ]
+  }
+};
+
+const aiRecommendations = [
+  { symbol: 'NVDA', action: 'Strong Buy', confidence: 95, reason: 'AI boom driving unprecedented growth', target: 950, methodology: 'Technical momentum + fundamental growth analysis + sector rotation models' },
+  { symbol: 'ASML', action: 'Buy', confidence: 88, reason: 'Monopoly in advanced chip manufacturing equipment', target: 1100, methodology: 'Competitive moat analysis + supply chain positioning + capex cycle prediction' },
+  { symbol: 'SHOP', action: 'Buy', confidence: 82, reason: 'E-commerce recovery with strong fundamentals', target: 105, methodology: 'Revenue growth trajectory + margin expansion analysis + competitive positioning' },
+  { symbol: 'TSM', action: 'Buy', confidence: 85, reason: 'Leading semiconductor foundry with AI tailwinds', target: 180, methodology: 'Market share dominance + technology leadership + capacity utilization metrics' },
+  { symbol: 'NOVO', action: 'Strong Buy', confidence: 91, reason: 'Weight-loss drug revolution expanding markets', target: 140, methodology: 'Pipeline analysis + addressable market size + regulatory approval probability' },
+  { symbol: 'MSFT', action: 'Hold', confidence: 75, reason: 'Solid fundamentals but premium valuation', target: 450, methodology: 'DCF valuation + cloud growth rates + competitive position assessment' },
+  { symbol: 'SAP', action: 'Buy', confidence: 78, reason: 'Cloud transformation accelerating growth', target: 220, methodology: 'Subscription transition metrics + customer retention + market opportunity analysis' },
+  { symbol: 'SONY', action: 'Buy', confidence: 80, reason: 'Gaming and entertainment synergies', target: 115, methodology: 'Content portfolio valuation + hardware cycle analysis + streaming market growth' },
+  { symbol: 'AMZN', action: 'Buy', confidence: 83, reason: 'Cloud growth and retail optimization', target: 185, methodology: 'AWS margin expansion + e-commerce efficiency + advertising revenue growth' },
+  { symbol: 'GOOGL', action: 'Buy', confidence: 86, reason: 'AI integration in search and cloud', target: 175, methodology: 'Search market dominance + AI monetization potential + cloud market share growth' },
+  { symbol: 'META', action: 'Hold', confidence: 72, reason: 'VR/AR investments uncertain timeline', target: 520, methodology: 'User engagement metrics + metaverse investment ROI + advertising market dynamics' },
+  { symbol: 'NFLX', action: 'Sell', confidence: 68, reason: 'Streaming market saturation concerns', target: 420, methodology: 'Subscriber growth deceleration + content cost inflation + competition intensification' },
+  { symbol: 'CRM', action: 'Buy', confidence: 79, reason: 'Enterprise SaaS leadership position', target: 280, methodology: 'Customer acquisition cost trends + enterprise digitization + platform ecosystem strength' },
+  { symbol: 'ORCL', action: 'Hold', confidence: 71, reason: 'Cloud transition slower than competitors', target: 125, methodology: 'Cloud migration rates + legacy business decline + database market position' },
+  { symbol: 'ADBE', action: 'Buy', confidence: 81, reason: 'Creative AI tools driving subscriptions', target: 650, methodology: 'Creative suite penetration + AI feature monetization + subscription renewal rates' },
+  { symbol: 'NOW', action: 'Strong Buy', confidence: 89, reason: 'Digital transformation accelerating', target: 850, methodology: 'Enterprise workflow automation + platform extensibility + customer expansion rates' },
+  { symbol: 'PLTR', action: 'Speculative Buy', confidence: 65, reason: 'Government AI contracts potential', target: 45, methodology: 'Government contract pipeline + commercial market penetration + technology differentiation' },
+  { symbol: 'COIN', action: 'Short', confidence: 77, reason: 'Crypto volatility and regulatory risks', target: 180, methodology: 'Crypto correlation analysis + regulatory risk assessment + trading volume trends' },
+  { symbol: 'ARKK', action: 'Avoid', confidence: 70, reason: 'High volatility innovation exposure', target: 35, methodology: 'Volatility-adjusted returns + innovation sector rotation + risk-reward asymmetry' },
+  { symbol: 'QQQ', action: 'Hold', confidence: 76, reason: 'Tech-heavy index with mixed outlook', target: 480, methodology: 'Sector weight analysis + macro environment assessment + valuation dispersion within holdings' }
+];
+
+// AKR Capital Philosophy-based recommendations
+const akrRecommendations = [
+  { 
+    symbol: 'NVDA', 
+    rating: 'Exceptional Fit', 
+    score: 9.6, 
+    extraordinaryBusiness: 'Dominant AI chip architecture with pricing power and network effects',
+    talentedMgmt: 'Jensen Huang\'s visionary leadership and execution track record',
+    reinvestment: 'Massive R&D reinvestment into next-gen architectures, expanding TAM',
+    bookValueGrowth: 38.2,
+    timeHorizon: '10+ years',
+    compoundingPotential: 'Exceptional - riding secular AI adoption wave'
+  },
+  {
+    symbol: 'ASML',
+    rating: 'Strong Fit',
+    score: 9.1,
+    extraordinaryBusiness: 'Near-monopoly in EUV lithography, essential for advanced chips',
+    talentedMgmt: 'Strong engineering culture and strategic technology roadmap',
+    reinvestment: 'High R&D spend maintaining technological leadership',
+    bookValueGrowth: 31.4,
+    timeHorizon: '10+ years',
+    compoundingPotential: 'Strong - benefits from semiconductor advancement cycle'
+  },
+  {
+    symbol: 'NOVO',
+    rating: 'Strong Fit',
+    score: 8.9,
+    extraordinaryBusiness: 'Revolutionary weight-loss drugs expanding addressable market dramatically',
+    talentedMgmt: 'Excellent clinical development and market expansion execution',
+    reinvestment: 'Heavy investment in manufacturing capacity and pipeline development',
+    bookValueGrowth: 28.9,
+    timeHorizon: '10+ years',
+    compoundingPotential: 'Exceptional - addressing massive unmet medical need'
+  },
+  {
+    symbol: 'MSFT',
+    rating: 'Good Fit',
+    score: 8.7,
+    extraordinaryBusiness: 'Dominant productivity software with strong enterprise moats',
+    talentedMgmt: 'Satya Nadella\'s successful cloud transformation leadership',
+    reinvestment: 'Massive AI and cloud infrastructure investments',
+    bookValueGrowth: 15.8,
+    timeHorizon: '10+ years',
+    compoundingPotential: 'Strong - entrenched enterprise relationships with AI upside'
+  },
+  {
+    symbol: 'SHOP',
+    rating: 'Attractive Fit',
+    score: 8.5,
+    extraordinaryBusiness: 'Leading e-commerce platform with strong merchant ecosystem',
+    talentedMgmt: 'Focused execution on merchant success and platform expansion',
+    reinvestment: 'Continuous platform development and international expansion',
+    bookValueGrowth: 42.1,
+    timeHorizon: '5-10 years',
+    compoundingPotential: 'Good - benefits from e-commerce shift and SMB digitization'
+  },
+  {
+    symbol: 'TSM',
+    rating: 'Good Fit',
+    score: 8.4,
+    extraordinaryBusiness: 'Leading foundry with advanced manufacturing capabilities',
+    talentedMgmt: 'Strong operational excellence and customer relationship management',
+    reinvestment: 'Massive capex in advanced node capacity',
+    bookValueGrowth: 28.3,
+    timeHorizon: '7-10 years',
+    compoundingPotential: 'Strong - essential partner for semiconductor innovation'
+  },
+  {
+    symbol: 'AAPL',
+    rating: 'Moderate Fit',
+    score: 7.8,
+    extraordinaryBusiness: 'Strong ecosystem and brand loyalty, but facing growth challenges',
+    talentedMgmt: 'Solid operational execution, innovation questions post-Jobs era',
+    reinvestment: 'Large cash returns to shareholders, moderate growth investments',
+    bookValueGrowth: 12.3,
+    timeHorizon: '5-7 years',
+    compoundingPotential: 'Moderate - mature market, services growth potential'
+  }
+];
+
+const portfolioData = [
+  { symbol: 'NVDA', shares: 50, avgPrice: 720.00, currentPrice: 875.50, value: 43775, return: 21.6, allocation: 25.2 },
+  { symbol: 'ASML', shares: 25, avgPrice: 850.00, currentPrice: 950.20, value: 23755, return: 11.8, allocation: 13.7 },
+  { symbol: 'TSM', shares: 100, avgPrice: 125.00, currentPrice: 145.90, value: 14590, return: 16.7, allocation: 8.4 },
+  { symbol: 'SHOP', shares: 150, avgPrice: 65.00, currentPrice: 85.40, value: 12810, return: 31.4, allocation: 7.4 },
+  { symbol: 'NOVO', shares: 200, avgPrice: 95.00, currentPrice: 118.60, value: 23720, return: 24.8, allocation: 13.7 },
+  { symbol: 'MSFT', shares: 40, avgPrice: 380.00, currentPrice: 425.30, value: 17012, return: 11.9, allocation: 9.8 },
+  { symbol: 'SAP', shares: 75, avgPrice: 175.00, currentPrice: 195.80, value: 14685, return: 11.9, allocation: 8.5 },
+  { symbol: 'SONY', shares: 125, avgPrice: 88.00, currentPrice: 98.70, value: 12337, return: 12.2, allocation: 7.1 }
+];
+
+export default function GlobalStockScanner() {
+  const [activeTab, setActiveTab] = useState('scanner');
+  const [selectedRegion, setSelectedRegion] = useState('North America');
+  const [alerts, setAlerts] = useState([]);
+  const [emailSent, setEmailSent] = useState(false);
+
+  useEffect(() => {
+    // Simulate daily alerts
+    const newAlerts = [
+      { time: '09:30', message: 'NVDA broke resistance at $870, Strong Buy signal activated', type: 'buy' },
+      { time: '10:15', message: 'ASML showing bullish momentum, consider position increase', type: 'buy' },
+      { time: '11:30', message: 'Market volatility detected, review risk positions', type: 'warning' },
+      { time: '14:20', message: 'SHOP earnings beat expected, upgrade to Strong Buy', type: 'buy' },
+      { time: '15:45', message: 'End of day: Portfolio up 2.3%, outperforming S&P 500', type: 'success' }
+    ];
+    setAlerts(newAlerts);
+  }, []);
+
+  const categorizeByMarketCap = (stocks) => {
+    return {
+      large: stocks.filter(s => s.marketCap === 'Large'),
+      medium: stocks.filter(s => s.marketCap === 'Medium'),
+      small: stocks.filter(s => s.marketCap === 'Small')
+    };
+  };
+
+  const sendEmailAlert = () => {
+    // Simulate email sending
+    setEmailSent(true);
+    setTimeout(() => setEmailSent(false), 3000);
+  };
+
+  const totalPortfolioValue = portfolioData.reduce((sum, stock) => sum + stock.value, 0);
+  const totalReturn = portfolioData.reduce((sum, stock) => sum + (stock.return * stock.allocation / 100), 0);
+
+  const TabButton = ({ id, icon: Icon, label, active, onClick }) => (
+    <button
+      onClick={() => onClick(id)}
+      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
+        active ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+      }`}
+    >
+      <Icon size={20} />
+      <span className="font-medium">{label}</span>
+    </button>
+  );
+
+  const StockCard = ({ stock, showActions = false }) => (
+    <div className="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500">
+      <div className="flex justify-between items-start">
+        <div>
+          <h3 className="font-bold text-lg">{stock.symbol}</h3>
+          <p className="text-gray-600 text-sm">{stock.name}</p>
+          <p className="text-xs text-gray-500">{stock.country}</p>
+        </div>
+        <div className="text-right">
+          <p className="font-bold text-xl">${stock.price}</p>
+          <p className={`text-sm ${stock.change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            {stock.change >= 0 ? '+' : ''}{stock.change}%
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+        <div>
+          <span className="text-gray-500">ROA:</span>
+          <span className="font-semibold ml-1">{stock.roa}%</span>
+        </div>
+        <div>
+          <span className="text-gray-500">Growth:</span>
+          <span className="font-semibold ml-1">{stock.growth}%</span>
+        </div>
+        <div>
+          <span className="text-gray-500">ROIC:</span>
+          <span className="font-semibold ml-1">{stock.roic}%</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto p-6 bg-gray-50 min-h-screen">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Global Stock Scanner & Portfolio Tool</h1>
+        <div className="flex items-center space-x-4 text-sm text-gray-600">
+          <span>Last updated: {new Date().toLocaleTimeString()}</span>
+          <button 
+            onClick={sendEmailAlert}
+            className="flex items-center space-x-1 bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 transition-colors"
+          >
+            <Mail size={16} />
+            <span>Send Alert to andre.fernandez@gmail.com</span>
+          </button>
+          {emailSent && <span className="text-green-600 font-medium">✓ Alert sent!</span>}
+        </div>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="flex space-x-4 mb-6 overflow-x-auto">
+        <TabButton id="scanner" icon={Globe} label="Global Scanner" active={activeTab === 'scanner'} onClick={setActiveTab} />
+        <TabButton id="portfolio" icon={PieChart} label="Portfolio" active={activeTab === 'portfolio'} onClick={setActiveTab} />
+        <TabButton id="ai" icon={Activity} label="AI Recommendations" active={activeTab === 'ai'} onClick={setActiveTab} />
+        <TabButton id="akr" icon={DollarSign} label="AKR Philosophy" active={activeTab === 'akr'} onClick={setActiveTab} />
+        <TabButton id="roic" icon={BarChart3} label="ROIC Rankings" active={activeTab === 'roic'} onClick={setActiveTab} />
+        <TabButton id="alerts" icon={Bell} label="Daily Alerts" active={activeTab === 'alerts'} onClick={setActiveTab} />
+      </div>
+
+      {/* Global Scanner Tab */}
+      {activeTab === 'scanner' && (
+        <div>
+          <div className="mb-6">
+            <div className="flex space-x-4 mb-4">
+              {Object.keys(mockStockData.regions).map(region => (
+                <button
+                  key={region}
+                  onClick={() => setSelectedRegion(region)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                    selectedRegion === region 
+                      ? 'bg-blue-600 text-white' 
+                      : 'bg-white text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  {region}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Market Cap Categories */}
+          {['Large Cap', 'Medium Cap', 'Small Cap'].map(capType => {
+            const stocks = mockStockData.regions[selectedRegion] || [];
+            const filteredStocks = stocks.filter(s => 
+              capType.includes(s.marketCap)
+            );
+
+            if (filteredStocks.length === 0) return null;
+
+            return (
+              <div key={capType} className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">{capType} Companies - {selectedRegion}</h2>
+                
+                {/* Top Performers by ROA */}
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">Highest Return on Assets (ROA %)</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredStocks.sort((a, b) => b.roa - a.roa).map(stock => (
+                      <StockCard key={`roa-${stock.symbol}`} stock={stock} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Top Performers by Growth */}
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-3">Highest Growth % on Assets</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredStocks.sort((a, b) => b.growth - a.growth).map(stock => (
+                      <StockCard key={`growth-${stock.symbol}`} stock={stock} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Portfolio Tab */}
+      {activeTab === 'portfolio' && (
+        <div>
+          <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Portfolio Overview</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="text-center">
+                <p className="text-3xl font-bold text-green-600">${totalPortfolioValue.toLocaleString()}</p>
+                <p className="text-gray-600">Total Value</p>
+              </div>
+              <div className="text-center">
+                <p className="text-3xl font-bold text-blue-600">{totalReturn.toFixed(1)}%</p>
+                <p className="text-gray-600">Total Return</p>
+              </div>
+              <div className="text-center">
+                <p className="text-3xl font-bold text-purple-600">{portfolioData.length}</p>
+                <p className="text-gray-600">Holdings</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">Holdings Details</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="min-w-full">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Symbol</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Shares</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avg Price</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Price</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Return %</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Allocation %</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {portfolioData.map(stock => (
+                    <tr key={stock.symbol} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{stock.symbol}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">{stock.shares}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">${stock.avgPrice.toFixed(2)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-900">${stock.currentPrice.toFixed(2)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-900">${stock.value.toLocaleString()}</td>
+                      <td className={`px-6 py-4 whitespace-nowrap font-medium ${stock.return >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {stock.return.toFixed(1)}%
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-gray-500">{stock.allocation.toFixed(1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Recommendations Tab */}
+      {activeTab === 'ai' && (
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">AI-Powered Investment Recommendations</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {aiRecommendations.map((rec, index) => (
+              <div key={index} className="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-bold text-lg">{rec.symbol}</h3>
+                  <span className={`px-2 py-1 rounded text-sm font-medium ${
+                    rec.action.includes('Buy') ? 'bg-green-100 text-green-800' :
+                    rec.action === 'Hold' ? 'bg-yellow-100 text-yellow-800' :
+                    rec.action.includes('Sell') || rec.action === 'Short' ? 'bg-red-100 text-red-800' :
+                    'bg-gray-100 text-gray-800'
+                  }`}>
+                    {rec.action}
+                  </span>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Confidence:</span>
+                    <span className="font-semibold">{rec.confidence}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Target Price:</span>
+                    <span className="font-semibold">${rec.target}</span>
+                  </div>
+                  <p className="text-gray-700 text-xs mt-2">{rec.reason}</p>
+                  <div className="mt-3 p-2 bg-gray-50 rounded text-xs">
+                    <span className="font-medium text-gray-600">AI Methodology: </span>
+                    <span className="text-gray-600 italic">{rec.methodology}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* AKR Capital Philosophy Tab */}
+      {activeTab === 'akr' && (
+        <div>
+          <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">AKR Capital Investment Philosophy</h2>
+            <div className="bg-blue-50 p-4 rounded-lg mb-6">
+              <h3 className="text-lg font-semibold text-blue-900 mb-2">The Three-Legged Stool Approach</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <span className="text-white font-bold">1</span>
+                  </div>
+                  <h4 className="font-semibold text-blue-900">Extraordinary Business</h4>
+                  <p className="text-blue-700 text-xs">Above average returns on owner's capital</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <span className="text-white font-bold">2</span>
+                  </div>
+                  <h4 className="font-semibold text-blue-900">Talented Management</h4>
+                  <p className="text-blue-700 text-xs">Proven leadership and execution</p>
+                </div>
+                <div className="text-center">
+                  <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <span className="text-white font-bold">3</span>
+                  </div>
+                  <h4 className="font-semibold text-blue-900">Great Reinvestment</h4>
+                  <p className="text-blue-700 text-xs">Opportunities and histories</p>
+                </div>
+              </div>
+            </div>
+            <p className="text-gray-600 text-sm mb-4">
+              <strong>Investment Horizon:</strong> 5-10 years ahead, focusing on growth in underlying economic value per share (book value growth).
+              Taking advantage of short-term market volatility to acquire quality businesses at attractive valuations.
+            </p>
+          </div>
+
+          <h3 className="text-xl font-semibold text-gray-800 mb-4">Recommendations Based on Three-Legged Stool Analysis</h3>
+          <div className="space-y-4">
+            {akrRecommendations.map((rec, index) => (
+              <div key={index} className="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h3 className="font-bold text-xl">{rec.symbol}</h3>
+                    <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
+                      rec.score >= 9.0 ? 'bg-green-100 text-green-800' :
+                      rec.score >= 8.5 ? 'bg-blue-100 text-blue-800' :
+                      rec.score >= 8.0 ? 'bg-yellow-100 text-yellow-800' :
+                      'bg-gray-100 text-gray-800'
+                    }`}>
+                      {rec.rating}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-green-600">{rec.score}/10</div>
+                    <div className="text-sm text-gray-500">AKR Score</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  <div className="bg-gray-50 p-3 rounded">
+                    <h4 className="font-semibold text-blue-900 text-sm mb-1">🏢 Extraordinary Business</h4>
+                    <p className="text-xs text-gray-700">{rec.extraordinaryBusiness}</p>
+                  </div>
+                  <div className="bg-gray-50 p-3 rounded">
+                    <h4 className="font-semibold text-blue-900 text-sm mb-1">👥 Talented Management</h4>
+                    <p className="text-xs text-gray-700">{rec.talentedMgmt}</p>
+                  </div>
+                  <div className="bg-gray-50 p-3 rounded">
+                    <h4 className="font-semibold text-blue-900 text-sm mb-1">📈 Reinvestment Quality</h4>
+                    <p className="text-xs text-gray-700">{rec.reinvestment}</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600">Book Value Growth:</span>
+                    <span className="font-semibold ml-1 text-green-600">{rec.bookValueGrowth}%</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Time Horizon:</span>
+                    <span className="font-semibold ml-1">{rec.timeHorizon}</span>
+                  </div>
+                  <div className="md:col-span-2">
+                    <span className="text-gray-600">Compounding Potential:</span>
+                    <span className="font-semibold ml-1">{rec.compoundingPotential}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ROIC Rankings Tab */}
+      {activeTab === 'roic' && (
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Return on Invested Capital (ROIC) Rankings - Top 15</h2>
+          
+          {['Large', 'Medium', 'Small'].map(capSize => {
+            const allStocks = Object.values(mockStockData.regions).flat();
+            const filteredStocks = allStocks.filter(s => s.marketCap === capSize);
+            const sortedStocks = filteredStocks.sort((a, b) => b.roic - a.roic).slice(0, 15);
+
+            return (
+              <div key={capSize} className="mb-8">
+                <h3 className="text-xl font-semibold text-gray-800 mb-4">{capSize} Cap Companies (Top 15 by ROIC)</h3>
+                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                  <table className="min-w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Symbol</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ROIC %</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ROA %</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Growth %</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book Value Growth %</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Country</th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                      {sortedStocks.map((stock, index) => (
+                        <tr key={stock.symbol} className="hover:bg-gray-50">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{index + 1}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">{stock.symbol}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{stock.name}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">{stock.roic}%</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{stock.roa}%</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{stock.growth}%</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{stock.bookValueGrowth}%</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{stock.country}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                
+                {/* Additional ROA Rankings for this market cap */}
+                <div className="mt-6">
+                  <h4 className="text-lg font-semibold text-gray-700 mb-3">{capSize} Cap - Highest Return on Assets (ROA)</h4>
+                  <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <table className="min-w-full">
+                      <thead className="bg-blue-50">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Symbol</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ROA %</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ROIC %</th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Country</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {filteredStocks.sort((a, b) => b.roa - a.roa).slice(0, 10).map((stock, index) => (
+                          <tr key={`roa-${stock.symbol}`} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{index + 1}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">{stock.symbol}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{stock.name}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-purple-600">{stock.roa}%</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{stock.roic}%</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{stock.country}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Daily Alerts Tab */}
+      {activeTab === 'alerts' && (
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Daily Trading Alerts</h2>
+          <div className="space-y-4">
+            {alerts.map((alert, index) => (
+              <div key={index} className={`p-4 rounded-lg border-l-4 ${
+                alert.type === 'buy' ? 'bg-green-50 border-green-500' :
+                alert.type === 'warning' ? 'bg-yellow-50 border-yellow-500' :
+                alert.type === 'success' ? 'bg-blue-50 border-blue-500' :
+                'bg-gray-50 border-gray-500'
+              }`}>
+                <div className="flex items-start">
+                  <div className="flex-shrink-0">
+                    {alert.type === 'buy' ? <TrendingUp className="text-green-600" size={20} /> :
+                     alert.type === 'warning' ? <Bell className="text-yellow-600" size={20} /> :
+                     <Activity className="text-blue-600" size={20} />}
+                  </div>
+                  <div className="ml-3 flex-1">
+                    <div className="flex justify-between items-start">
+                      <p className="text-sm font-medium text-gray-900">{alert.message}</p>
+                      <span className="text-xs text-gray-500">{alert.time}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 bg-white rounded-lg shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Alert Settings</h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">Email Alerts</span>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-600">andre.fernandez@gmail.com</span>
+                  <button 
+                    onClick={sendEmailAlert}
+                    className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
+                  >
+                    Test Alert
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">Daily Summary</span>
+                <span className="text-sm text-green-600">Enabled</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">Price Alerts</span>
+                <span className="text-sm text-green-600">Enabled</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">AI Recommendation Updates</span>
+                <span className="text-sm text-green-600">Enabled</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
